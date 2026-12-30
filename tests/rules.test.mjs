@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {calculateStock,productInput,csvCell} from '../server/rules.mjs';
+test('receipt increases stock',()=>assert.deepEqual(calculateStock(10,'Receipt',5),{delta:5,next:15}));
+test('issue decreases stock',()=>assert.deepEqual(calculateStock(10,'Issue',3),{delta:-3,next:7}));
+test('cannot issue negative stock',()=>assert.throws(()=>calculateStock(10,'Issue',11),/Not enough/));
+test('stock count adjusts to observed quantity',()=>assert.deepEqual(calculateStock(10,'Stock count',0),{delta:-10,next:0}));
+test('invalid quantities rejected',()=>{for(const x of [-1,0,1.5,NaN])assert.throws(()=>calculateStock(4,'Receipt',x))});
+test('unchanged stock count rejected',()=>assert.throws(()=>calculateStock(4,'Stock count',4),/No stock change/));
+test('SKU normalized, money stored as integer ore',()=>{const p=productInput({sku:'abc-1',name:' Cable ',supplier:'Test',location:'A-1',category:'Accessories',costOre:1299,reorder:0});assert.equal(p.sku,'ABC-1');assert.equal(p.name,'Cable');assert.equal(p.costOre,1299)});
+test('CSV formula neutralized and quotes escaped',()=>{assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('a,"b"'),'"a,""b"""')});

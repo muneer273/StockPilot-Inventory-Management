@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.tsbuildinfo
+.env
+*.log
+test-results/
+playwright-report/

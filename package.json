@@ -1,0 +1,8 @@
+{
+  "name": "stockpilot-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {"start": "node server/index.mjs", "test": "node --test tests/rules.test.mjs", "build": "npm --prefix client ci --include=dev && npm --prefix client run build", "test:api": "node tests/api-smoke.mjs"}
+}

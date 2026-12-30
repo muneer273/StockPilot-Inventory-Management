@@ -1,0 +1,25 @@
+name: StockPilot CI
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm test
+      - run: npm run build
+      - working-directory: client
+        run: npx playwright install --with-deps chromium
+      - name: API and browser integration
+        run: |
+          export STOCKPILOT_DB="$(mktemp -d)/test.db"
+          npm start > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat server.log' EXIT
+          for i in {1..30}; do curl --fail --silent http://127.0.0.1:5096/api/health && break; sleep 1; done
+          npm run test:api
+          (cd client && node ui-smoke.mjs)
